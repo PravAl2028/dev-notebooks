@@ -3,23 +3,397 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
   <title>Dev Notebooks</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; background: #fafaf7; color: #182e51; }
-    h1 { font-size: 1.5rem; margin-bottom: 1.25rem; }
-    a { display: block; padding: 1rem 1.1rem; margin-bottom: 0.85rem; background: #fff; border: 1px solid #c2d9ed; border-radius: 10px; text-decoration: none; color: #174e93; font-weight: 600; }
-    a span { display: block; font-weight: 400; font-size: 0.88rem; color: #4a6881; margin-top: 0.25rem; }
+    :root {
+      --bg: #f8fafc;
+      --dot: #cbd5e1;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --pill-bg: #f1f5f9;
+      --pill-text: #334155;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.10);
+      --badge-bg: #dcfce7;
+      --badge-text: #166534;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --dot: #1e293b;
+      --surface: #111827;
+      --surface-hover: #172033;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pill-bg: #1e293b;
+      --pill-text: #cbd5e1;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.5);
+      --badge-bg: rgba(16, 185, 129, 0.16);
+      --badge-text: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text);
+      padding: 1.5rem 1rem 3rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 0.3rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:active { transform: scale(0.94); }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3.5px;
+      background: var(--accent);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent);
+    }
+
+    .card-main {
+      display: block;
+      padding: 1.25rem 1.25rem 1rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .card-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .last-badge {
+      display: none;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .card.is-recent .last-badge { display: inline-block; }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      color: var(--pill-text);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-hover);
+      font-size: 0.82rem;
+    }
+
+    .open-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dl-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.45rem;
+      border-radius: 6px;
+    }
+
+    .dl-link:hover { color: var(--text); }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <h1>Dev Notebooks</h1>
-  <a data-pdf="Web-development-notebook.pdf" href="#">Web Development Notebook<span>289 pages &middot; MERN, TypeScript, SQL, Auth &amp; System Design</span></a>
-  <a data-pdf="Docker-topic-notes.pdf" href="#">Docker Topic Notes<span>35 pages &middot; Containers, Compose, Storage &amp; ECR</span></a>
-  <a data-pdf="Kubernetes-topic-notes.pdf" href="#">Kubernetes Topic Notes<span>59 pages &middot; Pods, Services, Ingress, Helm &amp; Storage</span></a>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">Interactive Library</div>
+        <h1>Dev Notebooks</h1>
+        <p class="subtitle">Tap any notebook to open with clickable links &amp; bookmarks.</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle theme"></button>
+    </header>
+
+    <main class="grid">
+      <article class="card" data-key="webdev" style="--accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.14);">
+        <a class="card-main" data-pdf="Web-development-notebook.pdf" href="#">
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <div class="card-title-wrap">
+              <div class="title-row">
+                <h2>Web Development Notebook</h2>
+                <span class="last-badge">Last read</span>
+              </div>
+              <div class="meta">288+ pages &middot; Full-Stack &amp; Interviews</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag">JavaScript &amp; TS</span>
+            <span class="tag">Node &amp; Express</span>
+            <span class="tag">React</span>
+            <span class="tag">MongoDB &amp; SQL</span>
+            <span class="tag">Auth &amp; System Design</span>
+          </div>
+        </a>
+        <div class="card-footer">
+          <a class="open-link" data-pdf="Web-development-notebook.pdf" href="#">Open in Reader &rarr;</a>
+          <a class="dl-link" href="Web-development-notebook.pdf" download>Download PDF</a>
+        </div>
+      </article>
+
+      <article class="card" data-key="docker" style="--accent: #0ea5e9; --accent-soft: rgba(14, 165, 233, 0.14);">
+        <a class="card-main" data-pdf="Docker-topic-notes.pdf" href="#">
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <div class="card-title-wrap">
+              <div class="title-row">
+                <h2>Docker Topic Notes</h2>
+                <span class="last-badge">Last read</span>
+              </div>
+              <div class="meta">35 pages &middot; Containers &amp; Delivery</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag">Images &amp; Layers</span>
+            <span class="tag">Dockerfile</span>
+            <span class="tag">Compose</span>
+            <span class="tag">Volumes &amp; Networks</span>
+            <span class="tag">AWS ECR</span>
+          </div>
+        </a>
+        <div class="card-footer">
+          <a class="open-link" data-pdf="Docker-topic-notes.pdf" href="#">Open in Reader &rarr;</a>
+          <a class="dl-link" href="Docker-topic-notes.pdf" download>Download PDF</a>
+        </div>
+      </article>
+
+      <article class="card" data-key="k8s" style="--accent: #6366f1; --accent-soft: rgba(99, 102, 241, 0.14);">
+        <a class="card-main" data-pdf="Kubernetes-topic-notes.pdf" href="#">
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"></path>
+              </svg>
+            </div>
+            <div class="card-title-wrap">
+              <div class="title-row">
+                <h2>Kubernetes Topic Notes</h2>
+                <span class="last-badge">Last read</span>
+              </div>
+              <div class="meta">59 pages &middot; Orchestration &amp; Labs</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag">Pods &amp; Deployments</span>
+            <span class="tag">Services &amp; Ingress</span>
+            <span class="tag">Helm</span>
+            <span class="tag">PV / PVC</span>
+            <span class="tag">RBAC &amp; Probes</span>
+          </div>
+        </a>
+        <div class="card-footer">
+          <a class="open-link" data-pdf="Kubernetes-topic-notes.pdf" href="#">Open in Reader &rarr;</a>
+          <a class="dl-link" href="Kubernetes-topic-notes.pdf" download>Download PDF</a>
+        </div>
+      </article>
+    </main>
+
+    <footer>Powered by GitHub Pages &amp; PDF.js</footer>
+  </div>
+
   <script>
+    // Theme handling (matches phone dark/light mode, with manual toggle)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    const sunSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+    const moonSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    function applyTheme(theme) {
+      root.dataset.theme = theme;
+      toggleBtn.innerHTML = theme === "dark" ? sunSvg : moonSvg;
+    }
+
+    const savedTheme = localStorage.getItem("notebookTheme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+    toggleBtn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("notebookTheme", next);
+      applyTheme(next);
+    });
+
+    // Wire up PDF.js reader links & remember the last opened notebook
+    const lastKey = localStorage.getItem("lastNotebook");
+    if (lastKey) {
+      document.querySelector(`.card[data-key="${lastKey}"]`)?.classList.add("is-recent");
+    }
+
     document.querySelectorAll("a[data-pdf]").forEach(link => {
       const pdfUrl = new URL(link.dataset.pdf, window.location.href).href;
       link.href = "https://mozilla.github.io/pdf.js/web/viewer.html?file=" + encodeURIComponent(pdfUrl);
+      link.addEventListener("click", () => {
+        const key = link.closest(".card")?.dataset.key;
+        if (key) localStorage.setItem("lastNotebook", key);
+      });
     });
   </script>
 </body>
