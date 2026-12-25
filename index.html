@@ -2,63 +2,87 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070d19" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
-  <title>Dev Notebooks</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050814">
+  <title>Dev Notebooks · Interactive Command Deck</title>
   <style>
+    @property --angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
     :root {
-      --bg: #f8fafc;
-      --surface: rgba(255, 255, 255, 0.84);
-      --surface-footer: rgba(241, 245, 249, 0.72);
-      --border: rgba(148, 163, 184, 0.28);
-      --text: #0f172a;
-      --muted: #475569;
-      --pill-bg: rgba(15, 23, 42, 0.055);
-      --pill-text: #334155;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      --shadow-hover: 0 18px 38px rgba(15, 23, 42, 0.12);
-      --badge-bg: #dcfce7;
-      --badge-text: #166534;
-      --status-bg: rgba(255, 255, 255, 0.78);
-    }
-
-    [data-theme="dark"] {
-      --bg: #070d19;
-      --surface: rgba(15, 23, 42, 0.76);
-      --surface-footer: rgba(15, 23, 42, 0.92);
+      --bg: #050814;
+      --surface: rgba(13, 20, 38, 0.82);
+      --surface-strong: rgba(17, 26, 48, 0.94);
       --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --pill-bg: rgba(148, 163, 184, 0.12);
-      --pill-text: #cbd5e1;
-      --shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
-      --shadow-hover: 0 20px 44px rgba(0, 0, 0, 0.62);
-      --badge-bg: rgba(16, 185, 129, 0.18);
-      --badge-text: #6ee7b7;
-      --status-bg: rgba(15, 23, 42, 0.72);
+      --active-accent: #10b981;
+      --active-glow: rgba(16, 185, 129, 0.35);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       min-height: 100dvh;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
-      padding: 1.5rem 1rem 3rem;
+      padding: 1.15rem 0.95rem 2.75rem;
       overflow-x: hidden;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      position: relative;
     }
 
-    /* Live distributed-systems mesh canvas */
-    #netCanvas {
+    /* Animated cyber perspective grid + drifting aurora orbs */
+    .ambient {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
       z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .grid-plane {
+      position: absolute;
+      inset: -40% -20%;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.065) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 100%);
+      animation: gridDrift 22s linear infinite;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.42;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 280px; height: 280px;
+      top: -90px; left: -70px;
+      background: #10b981;
+      animation: floatA 11s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 300px; height: 300px;
+      top: 120px; right: -100px;
+      background: #6366f1;
+      animation: floatB 13s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 240px; height: 240px;
+      bottom: -80px; left: 25%;
+      background: #0ea5e9;
+      animation: floatC 15s ease-in-out infinite alternate;
     }
 
     .container {
@@ -68,818 +92,1211 @@
       margin: 0 auto;
     }
 
+    /* Header */
     header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-      animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .status-pill {
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.28rem 0.7rem;
-      border-radius: 999px;
-      background: var(--status-bg);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: #38bdf8;
-      margin-bottom: 0.65rem;
     }
 
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
+    .live-dot {
+      width: 7px; height: 7px;
       border-radius: 50%;
       background: #10b981;
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-      animation: pulseRing 2.2s infinite;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse 1.8s infinite;
     }
 
     h1 {
-      font-size: 1.9rem;
+      font-size: 1.72rem;
       font-weight: 800;
       letter-spacing: -0.03em;
-      line-height: 1.1;
+      background: linear-gradient(120deg, #ffffff 15%, #7dd3fc 55%, #a5b4fc 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
-    .subtitle {
-      margin-top: 0.4rem;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .theme-btn {
-      flex-shrink: 0;
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--text);
-      display: grid;
-      place-items: center;
+    .cycle-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 0.42rem 0.78rem;
       cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
     }
 
-    .theme-btn:hover { transform: rotate(14deg) scale(1.05); }
-    .theme-btn:active { transform: scale(0.92); }
-    .theme-btn.spin svg { animation: spinOnce 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .cycle-btn.active {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
 
-    .grid {
+    .cycle-btn:active { transform: scale(0.94); }
+
+    /* Interactive Live Simulation Stage */
+    .stage-wrap {
+      position: relative;
+      border-radius: 22px;
+      padding: 1.5px;
+      background: conic-gradient(from var(--angle), transparent 20%, var(--active-accent), #38bdf8, transparent 70%);
+      animation: spinAngle 5s linear infinite, riseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+      margin-bottom: 1.15rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 32px -12px var(--active-glow);
+    }
+
+    .stage-inner {
+      position: relative;
+      background: linear-gradient(180deg, rgba(10, 16, 32, 0.96), rgba(7, 11, 24, 0.98));
+      border-radius: 20.5px;
+      overflow: hidden;
+    }
+
+    .stage-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.9rem 0.35rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.68rem;
+      color: #94a3b8;
+    }
+
+    .hud-title {
+      color: #e2e8f0;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-stat {
+      color: var(--active-accent);
+      font-weight: 700;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 196px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .stage-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 48px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.62rem;
+      color: rgba(203, 213, 225, 0.72);
+      background: rgba(5, 8, 20, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .mode-tabs {
       display: grid;
-      gap: 1.05rem;
-      perspective: 1000px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem;
+      padding: 0.45rem;
+      background: rgba(5, 8, 20, 0.65);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
     }
 
-    /* Card with glassmorphism, spotlight tracking & animated accent line */
+    .mode-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.48rem 0.3rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .mode-tab.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--tab-accent);
+      box-shadow: inset 0 0 14px var(--tab-glow);
+    }
+
+    /* Notebook Cards with Animated Neon Borders */
+    .cards {
+      display: grid;
+      gap: 0.95rem;
+    }
+
+    .card-shell {
+      position: relative;
+      border-radius: 20px;
+      padding: 1.5px;
+      background: rgba(148, 163, 184, 0.16);
+      opacity: 0;
+      animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) forwards;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    .card-shell.is-focused {
+      background: conic-gradient(from var(--angle), transparent 15%, var(--accent), var(--accent-light), var(--accent), transparent 75%);
+      animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) forwards,
+                 spinAngle 3.6s linear infinite;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 26px -8px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    .card-shell:active { transform: scale(0.982); }
+
     .card {
       position: relative;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      background: var(--surface-strong);
+      border-radius: 18.5px;
       overflow: hidden;
-      box-shadow: var(--shadow);
-      transform-style: preserve-3d;
-      will-change: transform;
-      opacity: 0;
-      animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: var(--delay, 0ms);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.25s ease,
-                  border-color 0.25s ease;
     }
 
-    /* Flowing top energy bar */
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 3.5px;
-      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-light), var(--accent), transparent);
-      background-size: 200% 100%;
-      animation: shimmerBar 4.5s linear infinite;
-      z-index: 2;
-    }
-
-    /* Interactive cursor/touch spotlight */
-    .card::after {
+    /* Sweeping light sheen on focused card */
+    .card-shell.is-focused .card::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), var(--accent-glow), transparent 68%);
-      opacity: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.07) 50%, transparent 70%);
+      transform: translateX(-120%);
+      animation: sheenSweep 3.4s ease-in-out infinite;
       pointer-events: none;
-      transition: opacity 0.3s ease;
-      z-index: 0;
     }
-
-    .card:hover::after,
-    .card.is-active::after { opacity: 1; }
-
-    .card:hover {
-      box-shadow: var(--shadow-hover);
-      border-color: var(--accent-border);
-    }
-
-    .card:active { transform: scale(0.985) !important; }
-
-    .card-main,
-    .card-footer { position: relative; z-index: 1; }
 
     .card-main {
       display: block;
-      padding: 1.3rem 1.25rem 1.05rem;
+      padding: 1.15rem 1.15rem 0.95rem;
       text-decoration: none;
       color: inherit;
-      overflow: hidden;
+      position: relative;
+      z-index: 1;
     }
 
     .card-top {
       display: flex;
       align-items: center;
-      gap: 0.95rem;
-      margin-bottom: 0.85rem;
+      gap: 0.88rem;
+      margin-bottom: 0.78rem;
     }
 
-    .icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+    .icon-badge {
+      width: 46px; height: 46px;
+      border-radius: 13px;
       background: var(--accent-soft);
       border: 1px solid var(--accent-border);
-      color: var(--accent);
+      color: var(--accent-light);
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+      box-shadow: 0 0 18px -4px var(--accent-glow);
     }
 
-    .card:hover .icon-box {
-      transform: scale(1.07);
-      box-shadow: 0 0 22px var(--accent-glow);
-    }
-
-    /* Thematic SVG Micro-Animations */
-    /* 1. Web Dev: breathing code brackets + HTTP packet dot */
-    .icon-web .b-left  { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .icon-web .b-right { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .card:hover .icon-web .b-left  { transform: translateX(-2px); }
-    .card:hover .icon-web .b-right { transform: translateX(2px); }
-    .icon-web .packet { animation: packetPing 2.4s ease-in-out infinite; }
-
-    /* 2. Docker: stacked container layers floating in wave */
-    .icon-docker .layer-top { animation: floatLayer 3.2s ease-in-out infinite; }
-    .icon-docker .layer-mid { animation: floatLayer 3.2s ease-in-out 0.25s infinite; }
-    .icon-docker .layer-bot { animation: floatLayer 3.2s ease-in-out 0.5s infinite; }
-    .card:hover .icon-docker .layer-top { animation-duration: 1.5s; }
-    .card:hover .icon-docker .layer-mid { animation-duration: 1.5s; }
-    .card:hover .icon-docker .layer-bot { animation-duration: 1.5s; }
-
-    /* 3. Kubernetes: orbiting pod ring + pulsing control-plane core */
-    .icon-k8s .orbit {
-      transform-origin: 12px 12px;
-      animation: orbitSpin 14s linear infinite;
-    }
-    .card:hover .icon-k8s .orbit { animation-duration: 4.5s; }
-    .icon-k8s .core {
-      transform-origin: 12px 12px;
-      animation: corePulse 2.6s ease-in-out infinite;
-    }
-
-    .card-title-wrap { min-width: 0; flex: 1; }
+    .card-title-wrap { flex: 1; min-width: 0; }
 
     .title-row {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex-wrap: wrap;
     }
 
     .card h2 {
-      font-size: 1.1rem;
+      font-size: 1.06rem;
       font-weight: 700;
       letter-spacing: -0.015em;
     }
 
-    .last-badge {
+    .recent-pill {
       display: none;
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       font-weight: 700;
-      padding: 0.16rem 0.52rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.16rem 0.48rem;
       border-radius: 999px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
-    .card.is-recent .last-badge { display: inline-block; }
+    .card-shell.is-recent .recent-pill { display: inline-block; }
 
     .meta {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 0.18rem;
-      font-variant-numeric: tabular-nums;
+      margin-top: 0.15rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     .tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.42rem;
+      gap: 0.38rem;
     }
 
     .tag {
-      font-size: 0.73rem;
+      font-size: 0.71rem;
       font-weight: 500;
-      padding: 0.26rem 0.62rem;
+      padding: 0.24rem 0.56rem;
       border-radius: 8px;
-      background: var(--pill-bg);
-      color: var(--pill-text);
-      transition: background-color 0.2s ease, color 0.2s ease;
+      background: rgba(148, 163, 184, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.1);
     }
 
-    .card:hover .tag {
+    .card-shell.is-focused .tag {
       background: var(--accent-soft);
-      color: var(--text);
+      border-color: var(--accent-border);
+      color: #f8fafc;
     }
 
     .card-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.78rem 1.25rem;
-      border-top: 1px solid var(--border);
-      background: var(--surface-footer);
-      font-size: 0.82rem;
+      padding: 0.72rem 1.15rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(5, 8, 20, 0.45);
+      font-size: 0.8rem;
+      position: relative;
+      z-index: 1;
     }
 
-    .open-link {
-      color: var(--accent);
-      font-weight: 600;
+    .open-cta {
+      color: var(--accent-light);
+      font-weight: 700;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.38rem;
+      gap: 0.35rem;
     }
 
-    .open-link .arrow {
+    .open-cta .arrow {
       display: inline-block;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: arrowNudge 1.6s ease-in-out infinite;
     }
 
-    .card:hover .open-link .arrow { transform: translateX(4px); }
-
-    .dl-link {
+    .dl-btn {
       color: var(--muted);
       text-decoration: none;
-      font-weight: 500;
-      padding: 0.22rem 0.5rem;
-      border-radius: 7px;
-      transition: color 0.2s ease, background-color 0.2s ease;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.24rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
     }
 
-    .dl-link:hover {
-      color: var(--text);
-      background: var(--pill-bg);
-    }
-
-    /* Touch ripple */
-    .ripple {
-      position: absolute;
-      border-radius: 50%;
-      background: var(--accent-glow);
-      transform: scale(0);
-      animation: rippleOut 0.6s ease-out forwards;
+    /* Cinematic Launch Warp Overlay */
+    .warp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 8, 20, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: grid;
+      place-items: center;
+      opacity: 0;
       pointer-events: none;
-      z-index: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .warp-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .warp-box {
+      text-align: center;
+      padding: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .warp-ring {
+      width: 54px; height: 54px;
+      margin: 0 auto 0.9rem;
+      border-radius: 50%;
+      border: 3px solid rgba(148, 163, 184, 0.2);
+      border-top-color: var(--active-accent);
+      animation: spinRing 0.7s linear infinite;
+      box-shadow: 0 0 24px var(--active-glow);
+    }
+
+    .warp-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .warp-sub {
+      margin-top: 0.3rem;
+      font-size: 0.72rem;
+      color: #94a3b8;
     }
 
     footer {
-      margin-top: 2rem;
+      margin-top: 1.6rem;
       text-align: center;
-      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
       color: var(--muted);
-      opacity: 0;
-      animation: fadeUp 0.6s ease 0.42s forwards;
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(22px) scale(0.97); }
+    /* Keyframes */
+    @keyframes spinAngle { to { --angle: 360deg; } }
+    @keyframes spinRing  { to { transform: rotate(360deg); } }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    @keyframes pulseRing {
-      0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
-      70%  { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    @keyframes gridDrift {
+      from { transform: translateY(0); }
+      to   { transform: translateY(38px); }
     }
-
-    @keyframes shimmerBar {
-      0%   { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
+    @keyframes floatA {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(45px, 35px) scale(1.15); }
     }
-
-    @keyframes packetPing {
-      0%, 100% { transform: translateX(-3px); opacity: 0.35; }
-      50%      { transform: translateX(3px);  opacity: 1; }
+    @keyframes floatB {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(-45px, 40px) scale(1.18); }
     }
-
-    @keyframes floatLayer {
-      0%, 100% { transform: translateY(0); }
-      50%      { transform: translateY(-1.8px); }
+    @keyframes floatC {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(35px, -35px) scale(1.12); }
     }
-
-    @keyframes orbitSpin {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.35); opacity: 0.55; }
     }
-
-    @keyframes corePulse {
-      0%, 100% { transform: scale(1); opacity: 0.9; }
-      50%      { transform: scale(1.18); opacity: 1; }
+    @keyframes sheenSweep {
+      0%, 55%  { transform: translateX(-120%); }
+      100%     { transform: translateX(140%); }
     }
-
-    @keyframes rippleOut {
-      to { transform: scale(3.2); opacity: 0; }
-    }
-
-    @keyframes spinOnce {
-      from { transform: rotate(-160deg) scale(0.7); opacity: 0.3; }
-      to   { transform: rotate(0deg) scale(1); opacity: 1; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-      .card { opacity: 1; }
+    @keyframes arrowNudge {
+      0%, 100% { transform: translateX(0); }
+      50%      { transform: translateX(4px); }
     }
   </style>
 </head>
 <body>
-  <canvas id="netCanvas" aria-hidden="true"></canvas>
+  <div class="ambient" aria-hidden="true">
+    <div class="grid-plane"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
 
   <div class="container">
     <header>
-      <div>
-        <div class="status-pill">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="decodeLabel">INTERACTIVE LIBRARY</span>
-        </div>
+      <div class="brand">
+        <div class="eyebrow"><span class="live-dot"></span> LIVE ARCHITECTURE DECK</div>
         <h1>Dev Notebooks</h1>
-        <p class="subtitle">Tap any notebook to open with clickable links &amp; bookmarks.</p>
       </div>
-      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle theme"></button>
+      <button class="cycle-btn active" id="autoBtn" type="button">AUTO: ON</button>
     </header>
 
-    <main class="grid">
-      <article class="card" data-key="webdev" data-rgb="16,185,129"
-               style="--delay: 80ms; --accent: #10b981; --accent-light: #6ee7b7; --accent-soft: rgba(16, 185, 129, 0.14); --accent-glow: rgba(16, 185, 129, 0.22); --accent-border: rgba(16, 185, 129, 0.38);">
-        <a class="card-main" data-pdf="Web-development-notebook.pdf" href="#">
-          <div class="card-top">
-            <div class="icon-box" aria-hidden="true">
-              <svg class="icon-web" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline class="b-left" points="8 6 2 12 8 18"></polyline>
-                <polyline class="b-right" points="16 6 22 12 16 18"></polyline>
-                <line x1="14" y1="4" x2="10" y2="20" opacity="0.65"></line>
-                <circle class="packet" cx="12" cy="12" r="2" fill="currentColor" stroke="none"></circle>
-              </svg>
-            </div>
-            <div class="card-title-wrap">
-              <div class="title-row">
-                <h2>Web Development Notebook</h2>
-                <span class="last-badge">Last read</span>
-              </div>
-              <div class="meta"><span class="count" data-count="289">289</span> pages &middot; Full-Stack &amp; Interviews</div>
-            </div>
-          </div>
-          <div class="tags">
-            <span class="tag">JS &amp; TypeScript</span>
-            <span class="tag">Node &amp; Express</span>
-            <span class="tag">React</span>
-            <span class="tag">MongoDB &amp; SQL</span>
-            <span class="tag">Auth &amp; System Design</span>
-          </div>
-        </a>
-        <div class="card-footer">
-          <a class="open-link" data-pdf="Web-development-notebook.pdf" href="#">
-            Open in Reader <span class="arrow">&rarr;</span>
-          </a>
-          <a class="dl-link" href="Web-development-notebook.pdf" download>Download PDF</a>
+    <!-- Live Interactive Simulation Stage -->
+    <section class="stage-wrap" id="stageWrap" aria-label="Interactive architecture simulation">
+      <div class="stage-inner">
+        <div class="stage-hud">
+          <span class="hud-title" id="hudTitle">HTTP REQUEST PIPELINE</span>
+          <span class="hud-stat" id="hudStat">200 OK · 24ms</span>
         </div>
-      </article>
+        <canvas id="simCanvas"></canvas>
+        <div class="stage-hint" id="stageHint">Tap canvas to send request</div>
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-mode="webdev" style="--tab-accent:#10b981; --tab-glow:rgba(16,185,129,0.28);" type="button">01 · HTTP</button>
+          <button class="mode-tab" data-mode="docker" style="--tab-accent:#0ea5e9; --tab-glow:rgba(14,165,233,0.28);" type="button">02 · DOCKER</button>
+          <button class="mode-tab" data-mode="k8s" style="--tab-accent:#818cf8; --tab-glow:rgba(129,140,248,0.28);" type="button">03 · K8S</button>
+        </div>
+      </div>
+    </section>
 
-      <article class="card" data-key="docker" data-rgb="14,165,233"
-               style="--delay: 180ms; --accent: #0ea5e9; --accent-light: #7dd3fc; --accent-soft: rgba(14, 165, 233, 0.14); --accent-glow: rgba(14, 165, 233, 0.22); --accent-border: rgba(14, 165, 233, 0.38);">
-        <a class="card-main" data-pdf="Docker-topic-notes.pdf" href="#">
-          <div class="card-top">
-            <div class="icon-box" aria-hidden="true">
-              <svg class="icon-docker" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <polygon class="layer-top" points="12 3 21 7.5 12 12 3 7.5 12 3"></polygon>
-                <polyline class="layer-mid" points="3 12 12 16.5 21 12"></polyline>
-                <polyline class="layer-bot" points="3 16.5 12 21 21 16.5"></polyline>
-              </svg>
-            </div>
-            <div class="card-title-wrap">
-              <div class="title-row">
-                <h2>Docker Topic Notes</h2>
-                <span class="last-badge">Last read</span>
+    <!-- Notebook Deck -->
+    <main class="cards">
+      <div class="card-shell is-focused" data-key="webdev"
+           style="--delay:120ms; --accent:#10b981; --accent-light:#6ee7b7; --accent-soft:rgba(16,185,129,0.14); --accent-glow:rgba(16,185,129,0.42); --accent-border:rgba(16,185,129,0.38);">
+        <article class="card">
+          <a class="card-main" data-pdf="Web-development-notebook.pdf" data-title="Web Development Notebook" href="#">
+            <div class="card-top">
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                  <polyline points="16 6 22 12 16 18"></polyline>
+                  <line x1="14" y1="4" x2="10" y2="20"></line>
+                </svg>
               </div>
-              <div class="meta"><span class="count" data-count="35">35</span> pages &middot; Containers &amp; Delivery</div>
+              <div class="card-title-wrap">
+                <div class="title-row">
+                  <h2>Web Development Notebook</h2>
+                  <span class="recent-pill">Last read</span>
+                </div>
+                <div class="meta">288+ pages · MERN · Auth · System Design</div>
+              </div>
             </div>
-          </div>
-          <div class="tags">
-            <span class="tag">Images &amp; Layers</span>
-            <span class="tag">Dockerfile</span>
-            <span class="tag">Compose</span>
-            <span class="tag">Volumes &amp; Networks</span>
-            <span class="tag">AWS ECR</span>
-          </div>
-        </a>
-        <div class="card-footer">
-          <a class="open-link" data-pdf="Docker-topic-notes.pdf" href="#">
-            Open in Reader <span class="arrow">&rarr;</span>
+            <div class="tags">
+              <span class="tag">JS &amp; TS</span>
+              <span class="tag">Express API</span>
+              <span class="tag">React</span>
+              <span class="tag">MongoDB &amp; SQL</span>
+              <span class="tag">Status Codes</span>
+            </div>
           </a>
-          <a class="dl-link" href="Docker-topic-notes.pdf" download>Download PDF</a>
-        </div>
-      </article>
+          <div class="card-footer">
+            <a class="open-cta" data-pdf="Web-development-notebook.pdf" data-title="Web Development Notebook" href="#">
+              Launch Interactive Reader <span class="arrow">&rarr;</span>
+            </a>
+            <a class="dl-btn" href="Web-development-notebook.pdf" download>PDF &darr;</a>
+          </div>
+        </article>
+      </div>
 
-      <article class="card" data-key="k8s" data-rgb="99,102,241"
-               style="--delay: 280ms; --accent: #6366f1; --accent-light: #a5b4fc; --accent-soft: rgba(99, 102, 241, 0.14); --accent-glow: rgba(99, 102, 241, 0.24); --accent-border: rgba(99, 102, 241, 0.4);">
-        <a class="card-main" data-pdf="Kubernetes-topic-notes.pdf" href="#">
-          <div class="card-top">
-            <div class="icon-box" aria-hidden="true">
-              <svg class="icon-k8s" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <g class="orbit">
-                  <circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3.5" opacity="0.55"></circle>
-                  <circle cx="12" cy="4" r="1.7" fill="currentColor" stroke="none"></circle>
-                  <circle cx="19" cy="16" r="1.7" fill="currentColor" stroke="none"></circle>
-                  <circle cx="5" cy="16" r="1.7" fill="currentColor" stroke="none"></circle>
-                </g>
-                <circle class="core" cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"></circle>
-              </svg>
-            </div>
-            <div class="card-title-wrap">
-              <div class="title-row">
-                <h2>Kubernetes Topic Notes</h2>
-                <span class="last-badge">Last read</span>
+      <div class="card-shell" data-key="docker"
+           style="--delay:210ms; --accent:#0ea5e9; --accent-light:#7dd3fc; --accent-soft:rgba(14,165,233,0.14); --accent-glow:rgba(14,165,233,0.42); --accent-border:rgba(14,165,233,0.38);">
+        <article class="card">
+          <a class="card-main" data-pdf="Docker-topic-notes.pdf" data-title="Docker Topic Notes" href="#">
+            <div class="card-top">
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 3 21 7.5 12 12 3 7.5 12 3"></polygon>
+                  <polyline points="3 12 12 16.5 21 12"></polyline>
+                  <polyline points="3 16.5 12 21 21 16.5"></polyline>
+                </svg>
               </div>
-              <div class="meta"><span class="count" data-count="59">59</span> pages &middot; Orchestration &amp; Labs</div>
+              <div class="card-title-wrap">
+                <div class="title-row">
+                  <h2>Docker Topic Notes</h2>
+                  <span class="recent-pill">Last read</span>
+                </div>
+                <div class="meta">35 pages · Images · Compose · AWS ECR</div>
+              </div>
             </div>
-          </div>
-          <div class="tags">
-            <span class="tag">Pods &amp; Deployments</span>
-            <span class="tag">Services &amp; Ingress</span>
-            <span class="tag">Helm</span>
-            <span class="tag">PV / PVC</span>
-            <span class="tag">RBAC &amp; Probes</span>
-          </div>
-        </a>
-        <div class="card-footer">
-          <a class="open-link" data-pdf="Kubernetes-topic-notes.pdf" href="#">
-            Open in Reader <span class="arrow">&rarr;</span>
+            <div class="tags">
+              <span class="tag">Layers &amp; Cache</span>
+              <span class="tag">Dockerfile</span>
+              <span class="tag">Compose</span>
+              <span class="tag">Volumes</span>
+              <span class="tag">Networks</span>
+            </div>
           </a>
-          <a class="dl-link" href="Kubernetes-topic-notes.pdf" download>Download PDF</a>
-        </div>
-      </article>
+          <div class="card-footer">
+            <a class="open-cta" data-pdf="Docker-topic-notes.pdf" data-title="Docker Topic Notes" href="#">
+              Launch Interactive Reader <span class="arrow">&rarr;</span>
+            </a>
+            <a class="dl-btn" href="Docker-topic-notes.pdf" download>PDF &darr;</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="card-shell" data-key="k8s"
+           style="--delay:300ms; --accent:#6366f1; --accent-light:#a5b4fc; --accent-soft:rgba(99,102,241,0.16); --accent-glow:rgba(99,102,241,0.45); --accent-border:rgba(129,140,248,0.4);">
+        <article class="card">
+          <a class="card-main" data-pdf="Kubernetes-topic-notes.pdf" data-title="Kubernetes Topic Notes" href="#">
+            <div class="card-top">
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <circle cx="12" cy="12" r="8" stroke-dasharray="3 3"></circle>
+                </svg>
+              </div>
+              <div class="card-title-wrap">
+                <div class="title-row">
+                  <h2>Kubernetes Topic Notes</h2>
+                  <span class="recent-pill">Last read</span>
+                </div>
+                <div class="meta">59 pages · Control Plane · Helm · Storage</div>
+              </div>
+            </div>
+            <div class="tags">
+              <span class="tag">Pods &amp; ReplicaSets</span>
+              <span class="tag">Ingress &amp; Gateway</span>
+              <span class="tag">Helm</span>
+              <span class="tag">PV / PVC</span>
+              <span class="tag">RBAC</span>
+            </div>
+          </a>
+          <div class="card-footer">
+            <a class="open-cta" data-pdf="Kubernetes-topic-notes.pdf" data-title="Kubernetes Topic Notes" href="#">
+              Launch Interactive Reader <span class="arrow">&rarr;</span>
+            </a>
+            <a class="dl-btn" href="Kubernetes-topic-notes.pdf" download>PDF &darr;</a>
+          </div>
+        </article>
+      </div>
     </main>
 
-    <footer>3 notebooks &middot; 383 pages &middot; Interactive PDF.js viewer</footer>
+    <footer>3 notebooks · 380+ pages · Powered by PDF.js</footer>
   </div>
 
-   <script>
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  <!-- Launch Transition Overlay -->
+  <div class="warp-overlay" id="warpOverlay" aria-hidden="true">
+    <div class="warp-box">
+      <div class="warp-ring"></div>
+      <div class="warp-title" id="warpTitle">Mounting Reader...</div>
+      <div class="warp-sub">Loading hyperlinks &amp; bookmarks in PDF.js</div>
+    </div>
+  </div>
 
-    /* 1. Theme switcher */
-    const root = document.documentElement;
-    const toggleBtn = document.getElementById("themeToggle");
-    const sunSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
-    const moonSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-
-    function applyTheme(theme, animate = false) {
-      root.dataset.theme = theme;
-      toggleBtn.innerHTML = theme === "dark" ? sunSvg : moonSvg;
-      if (animate) {
-        toggleBtn.classList.remove("spin");
-        void toggleBtn.offsetWidth;
-        toggleBtn.classList.add("spin");
-      }
-    }
-
-    const savedTheme = localStorage.getItem("notebookTheme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
-
-    toggleBtn.addEventListener("click", () => {
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
-      localStorage.setItem("notebookTheme", next);
-      applyTheme(next, true);
-    });
-
-    /* 2. Tech-decode header text & animated page counters */
-    if (!reducedMotion) {
-      const label = document.getElementById("decodeLabel");
-      const target = label.textContent;
-      const chars = "01<>{}[]/#";
-      let frame = 0;
-      const timer = setInterval(() => {
-        label.textContent = target.split("").map((ch, idx) => {
-          if (ch === " ") return " ";
-          if (idx < frame / 2) return ch;
-          return chars[Math.floor(Math.random() * chars.length)];
-        }).join("");
-        frame++;
-        if (frame > target.length * 2 + 2) {
-          label.textContent = target;
-          clearInterval(timer);
-        }
-      }, 28);
-
-      document.querySelectorAll(".count[data-count]").forEach(el => {
-        const end = Number(el.dataset.count);
-        const duration = 700;
-        const start = performance.now();
-        function step(now) {
-          const p = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(eased * end);
-          if (p < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      });
-    }
-
-    /* 3. PDF.js link wiring + last-read memory + touch ripple + 3D tilt */
+  <script>
+    /* ============================================================
+       1. LINK WIRING, LAST-READ BADGE & SMOOTH LAUNCH OVERLAY
+    ============================================================ */
+    const warpOverlay = document.getElementById("warpOverlay");
+    const warpTitle = document.getElementById("warpTitle");
     const lastKey = localStorage.getItem("lastNotebook");
     if (lastKey) {
-      document.querySelector(`.card[data-key="${lastKey}"]`)?.classList.add("is-recent");
+      document.querySelector(`.card-shell[data-key="${lastKey}"]`)?.classList.add("is-recent");
     }
-
-    let targetRgb = [56, 189, 248];
-    const currentRgb = [...targetRgb];
 
     document.querySelectorAll("a[data-pdf]").forEach(link => {
       const pdfUrl = new URL(link.dataset.pdf, window.location.href).href;
-      link.href = "https://mozilla.github.io/pdf.js/web/viewer.html?file=" + encodeURIComponent(pdfUrl);
-      link.addEventListener("click", () => {
-        const key = link.closest(".card")?.dataset.key;
-        if (key) localStorage.setItem("lastNotebook", key);
-      });
-    });
+      const readerUrl = "https://mozilla.github.io/pdf.js/web/viewer.html?file=" + encodeURIComponent(pdfUrl);
+      link.href = readerUrl;
 
-    const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-    document.querySelectorAll(".card").forEach(card => {
-      const rgb = card.dataset.rgb.split(",").map(Number);
-
-      card.addEventListener("pointerenter", () => { targetRgb = rgb; });
-      card.addEventListener("focusin", () => { targetRgb = rgb; });
-
-      card.addEventListener("pointermove", e => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty("--mx", x + "px");
-        card.style.setProperty("--my", y + "px");
-
-        if (supportsHover && !reducedMotion) {
-          const rx = ((y / rect.height) - 0.5) * -5.5;
-          const ry = ((x / rect.width) - 0.5) * 5.5;
-          card.style.transform = `translateY(-3px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      link.addEventListener("click", e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        const shell = link.closest(".card-shell");
+        if (shell?.dataset.key) {
+          localStorage.setItem("lastNotebook", shell.dataset.key);
+          setMode(shell.dataset.key, false);
         }
-      });
-
-      card.addEventListener("pointerleave", () => {
-        card.style.transform = "";
-        card.classList.remove("is-active");
-      });
-
-      card.addEventListener("pointerdown", e => {
-        targetRgb = rgb;
-        card.classList.add("is-active");
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty("--mx", x + "px");
-        card.style.setProperty("--my", y + "px");
-
-        if (!reducedMotion) {
-          const ripple = document.createElement("span");
-          ripple.className = "ripple";
-          const size = Math.max(rect.width, rect.height) * 0.45;
-          ripple.style.width = ripple.style.height = size + "px";
-          ripple.style.left = (x - size / 2) + "px";
-          ripple.style.top = (y - size / 2) + "px";
-          card.querySelector(".card-main").appendChild(ripple);
-          setTimeout(() => ripple.remove(), 620);
-        }
+        warpTitle.textContent = "Opening " + (link.dataset.title || "Notebook") + "...";
+        warpOverlay.classList.add("show");
+        setTimeout(() => { window.location.href = readerUrl; }, 240);
       });
     });
 
-    window.addEventListener("pageshow", () => {
-      document.querySelectorAll(".card").forEach(c => {
-        c.style.transform = "";
-        c.classList.remove("is-active");
+    // Clear overlay when returning via phone Back button
+    window.addEventListener("pageshow", () => warpOverlay.classList.remove("show"));
+
+    /* ============================================================
+       2. MODE SWITCHING & AUTO-CYCLE ENGINE
+    ============================================================ */
+    const MODES = {
+      webdev: {
+        accent: "#10b981",
+        glow: "rgba(16, 185, 129, 0.35)",
+        title: "HTTP REQUEST PIPELINE",
+        stat: "200 OK · 24ms",
+        hint: "Tap stage to fire HTTP burst"
+      },
+      docker: {
+        accent: "#0ea5e9",
+        glow: "rgba(14, 165, 233, 0.35)",
+        title: "DOCKER LAYER STACK",
+        stat: "5 LAYERS · CACHED",
+        hint: "Tap stage to trigger build scan"
+      },
+      k8s: {
+        accent: "#818cf8",
+        glow: "rgba(129, 140, 248, 0.38)",
+        title: "K8S SELF-HEALING CLUSTER",
+        stat: "REPLICAS 9/9 READY",
+        hint: "Tap a Pod to simulate crash"
+      }
+    };
+
+    const modeOrder = ["webdev", "docker", "k8s"];
+    let currentMode = "webdev";
+    let autoCycle = true;
+    let cycleTimer = null;
+
+    const hudTitle = document.getElementById("hudTitle");
+    const hudStat  = document.getElementById("hudStat");
+    const stageHint = document.getElementById("stageHint");
+    const autoBtn = document.getElementById("autoBtn");
+
+    function setMode(mode, userTriggered = true) {
+      currentMode = mode;
+      const cfg = MODES[mode];
+      document.documentElement.style.setProperty("--active-accent", cfg.accent);
+      document.documentElement.style.setProperty("--active-glow", cfg.glow);
+      hudTitle.textContent = cfg.title;
+      hudStat.textContent  = cfg.stat;
+      stageHint.textContent = cfg.hint;
+
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
       });
+      document.querySelectorAll(".card-shell").forEach(card => {
+        card.classList.toggle("is-focused", card.dataset.key === mode);
+      });
+
+      if (userTriggered) {
+        autoCycle = false;
+        autoBtn.textContent = "AUTO: OFF";
+        autoBtn.classList.remove("active");
+        clearInterval(cycleTimer);
+      }
+    }
+
+    function startAutoCycle() {
+      clearInterval(cycleTimer);
+      cycleTimer = setInterval(() => {
+        if (!autoCycle || document.hidden) return;
+        const next = modeOrder[(modeOrder.indexOf(currentMode) + 1) % modeOrder.length];
+        setMode(next, false);
+      }, 7500);
+    }
+
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode, true));
     });
 
-    /* 4. Intelligent Interactive Node-Mesh & Live Packet Canvas */
-    if (!reducedMotion) {
-      const canvas = document.getElementById("netCanvas");
-      const ctx = canvas.getContext("2d");
-      let w = 0, h = 0, dpr = 1;
-      let nodes = [];
-      let packets = [];
-      let ripples = [];
-      const pointer = { x: -999, y: -999, active: false };
+    autoBtn.addEventListener("click", () => {
+      autoCycle = !autoCycle;
+      autoBtn.textContent = autoCycle ? "AUTO: ON" : "AUTO: OFF";
+      autoBtn.classList.toggle("active", autoCycle);
+      if (autoCycle) startAutoCycle();
+      else clearInterval(cycleTimer);
+    });
 
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* ============================================================
+       3. LIVE INTERACTIVE CANVAS SIMULATIONS (HTTP / DOCKER / K8S)
+    ============================================================ */
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 196, dpr = 1;
 
-        const count = Math.min(46, Math.max(20, Math.floor((w * h) / 22000)));
-        nodes = Array.from({ length: count }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.38,
-          vy: (Math.random() - 0.5) * 0.38,
-          r: 1.5 + Math.random() * 1.4
-        }));
-        packets = [];
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth || 340;
+      H = canvas.clientHeight || 196;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    // Shared floating badges / shockwaves
+    let popups = [];
+    let waves = [];
+
+    function addPopup(x, y, text, color) {
+      popups.push({ x, y, text, color, life: 1 });
+      if (popups.length > 14) popups.shift();
+    }
+    function addWave(x, y, color, maxR = 44) {
+      waves.push({ x, y, r: 4, maxR, color, alpha: 0.9 });
+    }
+
+    /* --- SIM 1: WEB DEV HTTP PIPELINE --- */
+    const httpStatuses = [
+      { code: "200 OK", color: "#34d399" },
+      { code: "201 Created", color: "#38bdf8" },
+      { code: "304 Cache", color: "#a78bfa" },
+      { code: "429 Retry", color: "#fbbf24" }
+    ];
+    let httpPackets = [];
+    let httpTick = 0;
+
+    function spawnHttpPacket(burst = false) {
+      const st = httpStatuses[Math.floor(Math.random() * (burst ? 2 : httpStatuses.length))];
+      httpPackets.push({
+        t: 0,
+        dir: 1,
+        speed: 0.017 + Math.random() * 0.008,
+        status: st,
+        lane: (Math.random() - 0.5) * 14
+      });
+    }
+
+    function drawWebDev(time) {
+      httpTick++;
+      if (httpTick % 42 === 0 && httpPackets.length < 7) spawnHttpPacket();
+
+      const cy = H * 0.48;
+      const xs = [W * 0.13, W * 0.38, W * 0.63, W * 0.87];
+      const labels = ["CLIENT", "EXPRESS", "AUTH", "DB"];
+      const subLabels = ["fetch()", "REST", "JWT", "Mongo"];
+
+      // Draw glowing curved conduits
+      for (let i = 0; i < xs.length - 1; i++) {
+        const x1 = xs[i], x2 = xs[i + 1];
+        const midX = (x1 + x2) / 2;
+
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.22)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, cy - 10);
+        ctx.quadraticCurveTo(midX, cy - 26, x2, cy - 10);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.2)";
+        ctx.beginPath();
+        ctx.moveTo(x2, cy + 10);
+        ctx.quadraticCurveTo(midX, cy + 26, x1, cy + 10);
+        ctx.stroke();
       }
 
-      resize();
-      window.addEventListener("resize", resize);
+      // Live latency waveform at bottom
+      ctx.beginPath();
+      for (let x = 16; x < W - 16; x += 4) {
+        const wave = Math.sin(x * 0.045 - time * 0.005) * 5 + Math.sin(x * 0.11 + time * 0.008) * 2.5;
+        const y = H - 24 + wave;
+        if (x === 16) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
 
-      window.addEventListener("pointermove", e => {
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        pointer.active = true;
-      }, { passive: true });
-
-      window.addEventListener("pointerdown", e => {
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        pointer.active = true;
-        ripples.push({ x: e.clientX, y: e.clientY, r: 6, alpha: 0.45 });
-      }, { passive: true });
-
-      window.addEventListener("pointerleave", () => { pointer.active = false; });
-
-      let rafId = null;
-
-      function draw() {
-        if (document.hidden) { rafId = null; return; }
-
-        // Smoothly morph background mesh color to active notebook's accent
-        for (let i = 0; i < 3; i++) {
-          currentRgb[i] += (targetRgb[i] - currentRgb[i]) * 0.06;
-        }
-        const [r, g, b] = currentRgb.map(Math.round);
-        const isDark = root.dataset.theme === "dark";
-        const linkDist = w < 600 ? 115 : 140;
-
-        ctx.clearRect(0, 0, w, h);
-
-        // Update node positions with gentle pointer attraction
-        for (const n of nodes) {
-          if (pointer.active) {
-            const dx = pointer.x - n.x;
-            const dy = pointer.y - n.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist > 18 && dist < 170) {
-              n.vx += (dx / dist) * 0.012;
-              n.vy += (dy / dist) * 0.012;
-            }
-          }
-          n.vx *= 0.992;
-          n.vy *= 0.992;
-          const speed = Math.hypot(n.vx, n.vy);
-          if (speed < 0.14) {
-            n.vx += (Math.random() - 0.5) * 0.04;
-            n.vy += (Math.random() - 0.5) * 0.04;
-          }
-          n.x += n.vx;
-          n.y += n.vy;
-          if (n.x < 0 || n.x > w) n.vx *= -1;
-          if (n.y < 0 || n.y > h) n.vy *= -1;
-          n.x = Math.max(0, Math.min(w, n.x));
-          n.y = Math.max(0, Math.min(h, n.y));
-        }
-
-        // Draw edges & spawn live data packets along connected edges
-        const edges = [];
-        for (let i = 0; i < nodes.length; i++) {
-          for (let j = i + 1; j < nodes.length; j++) {
-            const a = nodes[i], c = nodes[j];
-            const dist = Math.hypot(a.x - c.x, a.y - c.y);
-            if (dist < linkDist) {
-              const alpha = (1 - dist / linkDist) * (isDark ? 0.24 : 0.18);
-              ctx.strokeStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(c.x, c.y);
-              ctx.stroke();
-              edges.push([a, c]);
-            }
+      // Update & draw HTTP packets
+      for (let i = httpPackets.length - 1; i >= 0; i--) {
+        const p = httpPackets[i];
+        p.t += p.speed;
+        if (p.t >= 1) {
+          if (p.dir === 1) {
+            p.dir = -1;
+            p.t = 0;
+            addWave(xs[3], cy, p.status.color, 28);
+          } else {
+            addPopup(xs[0] + 10, cy - 24, p.status.code, p.status.color);
+            addWave(xs[0], cy, p.status.color, 26);
+            hudStat.textContent = p.status.code + " · " + (14 + Math.floor(Math.random() * 28)) + "ms";
+            httpPackets.splice(i, 1);
+            continue;
           }
         }
 
-        const maxPackets = w < 600 ? 6 : 10;
-        if (edges.length && packets.length < maxPackets && Math.random() < 0.08) {
-          const [from, to] = edges[Math.floor(Math.random() * edges.length)];
-          const flip = Math.random() < 0.5;
-          packets.push({
-            a: flip ? from : to,
-            b: flip ? to : from,
-            t: 0,
-            speed: 0.014 + Math.random() * 0.014
+        const segF = p.t * 3;
+        const seg = Math.min(2, Math.floor(segF));
+        const localT = segF - seg;
+        const fromIdx = p.dir === 1 ? seg : 3 - seg;
+        const toIdx   = p.dir === 1 ? seg + 1 : 2 - seg;
+        const x1 = xs[fromIdx], x2 = xs[toIdx];
+        const mx = (x1 + x2) / 2;
+        const yBase = p.dir === 1 ? cy - 10 : cy + 10;
+        const yCtrl = p.dir === 1 ? cy - 26 : cy + 26;
+
+        const inv = 1 - localT;
+        const px = inv * inv * x1 + 2 * inv * localT * mx + localT * localT * x2;
+        const py = inv * inv * yBase + 2 * inv * localT * yCtrl + localT * localT * yBase;
+
+        const col = p.dir === 1 ? "#34d399" : p.status.color;
+        ctx.save();
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw architectural nodes
+      xs.forEach((x, idx) => {
+        const pulse = 1 + Math.sin(time * 0.004 + idx * 1.1) * 0.06;
+        const rw = 54 * pulse, rh = 34 * pulse;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.strokeStyle = idx === 1 ? "#34d399" : "rgba(56, 189, 248, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(x - rw / 2, cy - rh / 2, rw, rh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 9.5px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(labels[idx], x, cy - 2);
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "600 8px ui-monospace, monospace";
+        ctx.fillText(subLabels[idx], x, cy + 10);
+      });
+    }
+
+    /* --- SIM 2: DOCKER 3D ISOMETRIC LAYER STACK --- */
+    const dockerLayers = [
+      { name: "ALPINE BASE", color: "#0284c7", glow: "rgba(2,132,199,0.5)" },
+      { name: "NODE 24",     color: "#0ea5e9", glow: "rgba(14,165,233,0.5)" },
+      { name: "NPM DEPS",    color: "#38bdf8", glow: "rgba(56,189,248,0.55)" },
+      { name: "APP CODE",    color: "#22d3ee", glow: "rgba(34,211,238,0.6)" },
+      { name: "VOLUME R/W",  color: "#34d399", glow: "rgba(52,211,153,0.65)" }
+    ];
+    let dockerScan = 0;
+    let dockerBoost = 0;
+
+    function drawIsoSlab(cx, cy, rx, ry, h, color, highlight) {
+      // Top diamond
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - ry);
+      ctx.lineTo(cx + rx, cy);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx - rx, cy);
+      ctx.closePath();
+      ctx.fillStyle = highlight ? "rgba(56, 189, 248, 0.36)" : "rgba(14, 165, 233, 0.16)";
+      ctx.fill();
+      ctx.strokeStyle = highlight ? "#e0f2fe" : color;
+      ctx.lineWidth = highlight ? 2 : 1.3;
+      ctx.stroke();
+
+      // Left face
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx, cy + ry + h);
+      ctx.lineTo(cx - rx, cy + h);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(7, 25, 48, 0.85)";
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Right face
+      ctx.beginPath();
+      ctx.moveTo(cx + rx, cy);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx, cy + ry + h);
+      ctx.lineTo(cx + rx, cy + h);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(12, 38, 68, 0.85)";
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawDocker(time) {
+      dockerScan = (dockerScan + (dockerBoost > 0 ? 0.06 : 0.018)) % (dockerLayers.length + 1.5);
+      if (dockerBoost > 0) dockerBoost--;
+
+      const cx = W * 0.42;
+      const baseY = H * 0.78;
+      const rx = Math.min(72, W * 0.18);
+      const ry = 18;
+      const gap = 22;
+
+      // Orbiting micro-containers (Compose services)
+      for (let k = 0; k < 3; k++) {
+        const ang = time * 0.0014 + (k * Math.PI * 2) / 3;
+        const ox = cx + Math.cos(ang) * (rx + 52);
+        const oy = H * 0.5 + Math.sin(ang) * 44;
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, H * 0.5);
+        ctx.lineTo(ox, oy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#0ea5e9";
+        ctx.beginPath();
+        ctx.arc(ox, oy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Stacked isometric image layers (bottom to top)
+      dockerLayers.forEach((layer, idx) => {
+        const wave = Math.sin(time * 0.003 - idx * 0.6) * 3.2;
+        const active = Math.abs(dockerScan - idx) < 0.65;
+        const ly = baseY - idx * gap + wave - (active ? 3 : 0);
+
+        ctx.save();
+        if (active) {
+          ctx.shadowColor = layer.color;
+          ctx.shadowBlur = 16;
+        }
+        drawIsoSlab(cx, ly, rx, ry, 9, layer.color, active);
+        ctx.restore();
+
+        // Callout line + layer label on right
+        const lx = cx + rx + 16;
+        ctx.strokeStyle = active ? "#7dd3fc" : "rgba(148, 163, 184, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + rx + 2, ly);
+        ctx.lineTo(lx - 4, ly);
+        ctx.stroke();
+
+        ctx.fillStyle = active ? "#f0f9ff" : "#94a3b8";
+        ctx.font = (active ? "700 " : "600 ") + "9px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(layer.name, lx, ly + 3);
+      });
+    }
+
+    /* --- SIM 3: KUBERNETES SELF-HEALING CLUSTER --- */
+    let k8sPods = [];
+    let k8sBeams = [];
+    let k8sAutoTick = 0;
+
+    function initK8sPods() {
+      k8sPods = [];
+      for (let n = 0; n < 3; n++) {
+        for (let p = 0; p < 3; p++) {
+          k8sPods.push({
+            node: n,
+            slot: p,
+            state: "running", // running | crashed | spawning
+            timer: 0,
+            scale: 1,
+            x: 0,
+            y: 0
           });
         }
+      }
+    }
+    initK8sPods();
 
-        // Render glowing network packets travelling between nodes
-        for (let i = packets.length - 1; i >= 0; i--) {
-          const p = packets[i];
-          p.t += p.speed;
-          if (p.t >= 1) { packets.splice(i, 1); continue; }
-          const px = p.a.x + (p.b.x - p.a.x) * p.t;
-          const py = p.a.y + (p.b.y - p.a.y) * p.t;
-          const tailT = Math.max(0, p.t - 0.16);
-          const tx = p.a.x + (p.b.x - p.a.x) * tailT;
-          const ty = p.a.y + (p.b.y - p.a.y) * tailT;
+    function getNodePositions() {
+      const cx = W * 0.5, cy = H * 0.52;
+      const spreadX = Math.min(138, W * 0.34);
+      const spreadY = 48;
+      return {
+        cp: { x: cx, y: cy - 30 },
+        nodes: [
+          { x: cx - spreadX, y: cy + 28, name: "NODE-1" },
+          { x: cx,           y: cy + 52, name: "NODE-2" },
+          { x: cx + spreadX, y: cy + 28, name: "NODE-3" }
+        ]
+      };
+    }
 
-          const grad = ctx.createLinearGradient(tx, ty, px, py);
-          grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
-          grad.addColorStop(1, `rgba(${r},${g},${b},${isDark ? 0.9 : 0.75})`);
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(tx, ty);
-          ctx.lineTo(px, py);
-          ctx.stroke();
+    function crashPod(pod) {
+      if (!pod || pod.state !== "running") return;
+      pod.state = "crashed";
+      pod.timer = 48;
+      addWave(pod.x, pod.y, "#f43f5e", 30);
+      addPopup(pod.x, pod.y - 10, "Evicted", "#fb7185");
+      updateK8sHud();
+    }
 
-          ctx.fillStyle = `rgba(${r},${g},${b},${isDark ? 0.95 : 0.85})`;
-          ctx.beginPath();
-          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-          ctx.fill();
+    function updateK8sHud() {
+      if (currentMode !== "k8s") return;
+      const ready = k8sPods.filter(p => p.state === "running").length;
+      hudStat.textContent = ready === 9
+        ? "REPLICAS 9/9 READY"
+        : `HEALING ${ready}/9 READY`;
+    }
+
+    function drawK8s(time) {
+      const { cp, nodes } = getNodePositions();
+      k8sAutoTick++;
+      if (k8sAutoTick % 165 === 0) {
+        const healthy = k8sPods.filter(p => p.state === "running");
+        if (healthy.length > 6) {
+          crashPod(healthy[Math.floor(Math.random() * healthy.length)]);
         }
-
-        // Render nodes
-        for (const n of nodes) {
-          ctx.fillStyle = `rgba(${r},${g},${b},${isDark ? 0.52 : 0.36})`;
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Render tap ripples in the mesh
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          rp.r += 3.2;
-          rp.alpha *= 0.94;
-          if (rp.alpha < 0.02) { ripples.splice(i, 1); continue; }
-          ctx.strokeStyle = `rgba(${r},${g},${b},${rp.alpha.toFixed(3)})`;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        rafId = requestAnimationFrame(draw);
       }
 
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && !rafId) rafId = requestAnimationFrame(draw);
+      // Draw control-plane links to worker nodes
+      nodes.forEach(nd => {
+        ctx.strokeStyle = "rgba(129, 140, 248, 0.28)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cp.x, cp.y);
+        ctx.lineTo(nd.x, nd.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
       });
 
-      rafId = requestAnimationFrame(draw);
+      // Draw reconciliation laser beams
+      for (let i = k8sBeams.length - 1; i >= 0; i--) {
+        const b = k8sBeams[i];
+        b.life -= 0.04;
+        if (b.life <= 0) { k8sBeams.splice(i, 1); continue; }
+        ctx.save();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${b.life})`;
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cp.x, cp.y);
+        ctx.lineTo(b.tx, b.ty);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw worker nodes & orbiting pods
+      nodes.forEach((nd, nIdx) => {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.strokeStyle = "rgba(129, 140, 248, 0.45)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "700 8px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(nd.name, nd.x, nd.y + 3);
+
+        const myPods = k8sPods.filter(p => p.node === nIdx);
+        myPods.forEach(pod => {
+          const ang = time * 0.0013 + nIdx * 1.4 + (pod.slot * Math.PI * 2) / 3;
+          pod.x = nd.x + Math.cos(ang) * 32;
+          pod.y = nd.y + Math.sin(ang) * 24;
+
+          if (pod.state === "crashed") {
+            pod.timer--;
+            if (pod.timer <= 0) {
+              pod.state = "spawning";
+              pod.scale = 0.2;
+              k8sBeams.push({ tx: pod.x, ty: pod.y, life: 1 });
+              addWave(pod.x, pod.y, "#34d399", 26);
+              addPopup(pod.x, pod.y - 10, "Running 1/1", "#6ee7b7");
+            }
+          } else if (pod.state === "spawning") {
+            pod.scale += 0.07;
+            if (pod.scale >= 1) {
+              pod.scale = 1;
+              pod.state = "running";
+              updateK8sHud();
+            }
+          }
+
+          const col = pod.state === "crashed" ? "#f43f5e" : "#34d399";
+          ctx.save();
+          ctx.shadowColor = col;
+          ctx.shadowBlur = pod.state === "crashed" ? 14 : 8;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(pod.x, pod.y, 5.2 * pod.scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      });
+
+      // Draw central Control Plane hexagon
+      ctx.save();
+      ctx.shadowColor = "#818cf8";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "rgba(30, 27, 75, 0.96)";
+      ctx.strokeStyle = "#a5b4fc";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const hx = cp.x + Math.cos(a) * 24;
+        const hy = cp.y + Math.sin(a) * 24;
+        if (i === 0) ctx.moveTo(hx, hy);
+        else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 8.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("API", cp.x, cp.y - 1);
+      ctx.fillStyle = "#a5b4fc";
+      ctx.font = "600 7px ui-monospace, monospace";
+      ctx.fillText("CONTROL", cp.x, cp.y + 9);
     }
+
+    /* --- CANVAS INTERACTION (TAP TO TRIGGER LIVE ACTIONS) --- */
+    canvas.addEventListener("pointerdown", e => {
+      const rect = canvas.getBoundingClientRect();
+      const tx = e.clientX - rect.left;
+      const ty = e.clientY - rect.top;
+
+      if (currentMode === "webdev") {
+        spawnHttpPacket(true);
+        setTimeout(() => spawnHttpPacket(true), 120);
+        addWave(tx, ty, "#34d399", 34);
+      } else if (currentMode === "docker") {
+        dockerScan = 0;
+        dockerBoost = 40;
+        addWave(tx, ty, "#38bdf8", 40);
+        addPopup(tx, ty - 8, "CACHE HIT", "#7dd3fc");
+        hudStat.textContent = "BUILDING · LAYER CACHE HIT";
+      } else if (currentMode === "k8s") {
+        // Crash nearest healthy pod to where the user tapped
+        let best = null, bestD = Infinity;
+        for (const p of k8sPods) {
+          if (p.state !== "running") continue;
+          const d = Math.hypot(p.x - tx, p.y - ty);
+          if (d < bestD) { bestD = d; best = p; }
+        }
+        if (best) crashPod(best);
+      }
+    });
+
+    /* --- MASTER ANIMATION LOOP --- */
+    let rafId = null;
+    function render(time) {
+      if (document.hidden) { rafId = null; return; }
+      ctx.clearRect(0, 0, W, H);
+
+      if (currentMode === "webdev") drawWebDev(time);
+      else if (currentMode === "docker") drawDocker(time);
+      else drawK8s(time);
+
+      // Draw shockwaves
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const wv = waves[i];
+        wv.r += 1.6;
+        wv.alpha *= 0.92;
+        if (wv.alpha < 0.03 || wv.r > wv.maxR) { waves.splice(i, 1); continue; }
+        ctx.strokeStyle = wv.color;
+        ctx.globalAlpha = wv.alpha;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Draw floating status popups
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 0.55;
+        pop.life -= 0.018;
+        if (pop.life <= 0) { popups.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+        ctx.fillStyle = pop.color;
+        ctx.font = "700 9.5px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.globalAlpha = 1;
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !rafId) rafId = requestAnimationFrame(render);
+    });
+
+    setMode("webdev", false);
+    startAutoCycle();
+    rafId = requestAnimationFrame(render);
   </script>
 </body>
-</html>
+</html
