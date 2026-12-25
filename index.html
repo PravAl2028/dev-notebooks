@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dev Notebooks</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; background: #fafaf7; color: #182e51; }
+    h1 { font-size: 1.5rem; margin-bottom: 1.25rem; }
+    a { display: block; padding: 1rem 1.1rem; margin-bottom: 0.85rem; background: #fff; border: 1px solid #c2d9ed; border-radius: 10px; text-decoration: none; color: #174e93; font-weight: 600; }
+    a span { display: block; font-weight: 400; font-size: 0.88rem; color: #4a6881; margin-top: 0.25rem; }
+  </style>
+</head>
+<body>
+  <h1>Dev Notebooks</h1>
+  <a data-pdf="Web-development-notebook_2.pdf" href="#">Web Development Notebook<span>289 pages &middot; MERN, TypeScript, SQL, Auth &amp; System Design</span></a>
+  <a data-pdf="Docker-topic-notes.pdf" href="#">Docker Topic Notes<span>35 pages &middot; Containers, Compose, Storage &amp; ECR</span></a>
+  <a data-pdf="Kubernetes-topic-notes.pdf" href="#">Kubernetes Topic Notes<span>59 pages &middot; Pods, Services, Ingress, Helm &amp; Storage</span></a>
+  <script>
+    document.querySelectorAll("a[data-pdf]").forEach(link => {
+      const pdfUrl = new URL(link.dataset.pdf, window.location.href).href;
+      link.href = "https://mozilla.github.io/pdf.js/web/viewer.html?file=" + encodeURIComponent(pdfUrl);
+    });
+  </script>
+</body>
+</html>
