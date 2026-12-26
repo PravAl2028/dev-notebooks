@@ -383,6 +383,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
       padding: 0.72rem 1.15rem;
       border-top: 1px solid rgba(148, 163, 184, 0.12);
       background: rgba(5, 8, 20, 0.45);
@@ -403,6 +405,12 @@
     .open-cta .arrow {
       display: inline-block;
       animation: arrowNudge 1.6s ease-in-out infinite;
+    }
+
+    .downloads {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
     }
 
     .dl-btn {
@@ -561,7 +569,7 @@
                   <h2>Web Development Notebook</h2>
                   <span class="recent-pill">Last read</span>
                 </div>
-                <div class="meta">288+ pages · MERN · Auth · System Design</div>
+                <div class="meta">289 pages · MERN · Auth · System Design</div>
               </div>
             </div>
             <div class="tags">
@@ -576,7 +584,10 @@
             <a class="open-cta" data-pdf="Web-development-notebook.pdf" data-title="Web Development Notebook" href="#">
               Launch Interactive Reader <span class="arrow">&rarr;</span>
             </a>
-            <a class="dl-btn" href="Web-development-notebook.pdf" download>PDF &darr;</a>
+            <div class="downloads">
+              <a class="dl-btn" href="Web-development-practice.zip" download>Practice ZIP &darr;</a>
+              <a class="dl-btn" href="Web-development-notebook.pdf" download>PDF &darr;</a>
+            </div>
           </div>
         </article>
       </div>
